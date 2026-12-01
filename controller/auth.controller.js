@@ -67,8 +67,7 @@ async function userLogin(req,res){
 
     const user=await userModel.findOne({email:email}).select("+password")
 
-    console.log("Request password:", password);
-    console.log("Database password:", user.password);
+    
 
     if(!user){
         return res.status(404).json({
