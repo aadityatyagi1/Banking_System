@@ -35,7 +35,7 @@ const transactionSchema=new mongoose.Schema({
     },
 
 
-    idempotencyey:{
+    idempotencyKey:{
         type:String,
         required:[true,"Idempotency key is required for creating a transaction"],
         index:true,

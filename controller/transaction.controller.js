@@ -1,10 +1,8 @@
-
-
-
-
-
-
-
+const transactionModel=require("../models/transation.model")
+const ladgerModel=require("../models/ladger.model")
+const {sendTransitionEmail,sendTransitionFailedEmail}=require("../src/services/email.service")
+const accountModel=require("../models/account.model")
+const mongoose=require("mongoose")
 
 
 /**
@@ -22,3 +20,163 @@
  * 9. Commit MongoDB session
  * 10. Send email notification
  */
+
+
+
+async function createTransactionController(req,res ){
+
+    const {fromAccount,toAccount,amount,idempotencyKey}=req.body;
+
+
+// 1. Validate request
+    if(!fromAccount || !toAccount || !amount || !idempotencyKey){
+        return res.status(400).json({
+            message:"The the data fromAccount,toAccount,amount,idempotencyKey is required",
+            status:"Failed"
+        })
+    }
+
+    const sendingAccount=await accountModel.findOne({_id:fromAccount})
+    const recevingAccount=await accountModel.findOne({_id:toAccount})
+
+    if(!sendingAccount || !recevingAccount){
+        return res.status(400).json({
+            message:"Sending and receving account is not valid",
+            status:"Failed"
+        })
+    }
+
+    // 2. Validate idempotency key
+
+    const existingIdempotencyeyTransaction=await transactionModel.findOne({idempotencyKey:idempotencyKey})
+
+    if(existingIdempotencyeyTransaction.status==="COMPLETE"){
+        return res.status(200).json({
+            message:"Transtion with this idempotency key is completed",
+            status:"Success"
+        })
+    }
+
+    if(existingIdempotencyeyTransaction.status==="PENDING"){
+        return res.status(202).json({
+            message:"Transaction with thie idempotency key is pendending",
+            status:"Pending"
+        })
+    }
+
+    if(existingIdempotencyeyTransaction.status==="REVERSE"){
+        return res.status(200).json({
+            message:"Transaction faild and your money is send to your account please try again",
+            status:"Failed"
+        })
+    }
+
+    if(existingIdempotencyeyTransaction.status==="FAILED"){
+        return res.status(500).json({
+            message:"Transaction failed please try again",
+            status:"Failed"
+        })
+    }
+
+
+    // 3. Check account status
+    if(!sendingAccount.status==="ACTIVE" || !recevingAccount.status==="ACTIVE"){
+        return res.status(400).json({
+            message:"Bothe the account must be in active statte for performing the transaction",
+            status:"Failed"
+        })
+    }
+
+
+    // 4.Derive sender balance from ledger
+    const balance=await sendingAccount.getBalance()
+
+    if(balance<amount){
+        return res.status(400).json({
+            message:`Your account is not having sufficient balance, you have${balance} and you are trying to send ${amount} which is not possible`,
+            status:"Failed"
+        })
+
+      
+    }
+
+      // 5. Create transaction(PENDING)
+
+      // creating session for all 5-8 step if one is fail all revort back , means if all complete then it work
+
+      const session=await mongoose.startSession()
+    try{
+          session.startTransaction()
+        const transaction=await transactionModel.create({
+            fromAccount:fromAccount,
+            toAccount:toAccount,
+            amount:amount,
+            idempotencyKey:idempotencyKey,
+            status:"PENDING"
+
+        },{session})
+
+       // 6. Create DEBIT ledger entry
+
+       const debitLedgerEntry=await ladgerModel.create({
+            account:fromAccount,
+            transaction:transaction._id,
+            amount:amount,
+            type:"DEBIT"
+       },{session})
+
+       //7. Create CREDIT ledger entry
+       const creditLedgerEntry=await ladgerModel.create({
+        account:toAccount,
+        transaction:transaction._id,
+        amount:amount,
+        type:"CREDIT"
+
+       },{session})
+
+       // 8. Mark transaction COMPLETED
+       
+       const transactionComplete=await transactionModel.findByIdAndUpdate(transaction._id,{status:"COMPLETE"},{new:true,runValidators:true,session})
+
+       await session.commitTransaction()
+    }catch(err){
+        await session.abortTransaction()
+        throw  err
+    }finally{
+
+        await session.endSession()
+    }
+
+
+
+
+
+   // 10. Send email notification
+   if(transaction.status==="COMPLETE"){
+    await sendTransitionEmail(req.user.email,req.user.name,amount,toAccount)
+
+    return res.status(200).json({
+        message:"Transaction completed successfully",
+        transaction:transaction
+    })
+   }else{
+     await sendTransitionFailedEmail(req.user.email,req.user.name,amount,toAccount)
+     return res.status(500).json({
+        message:"transaction failed",
+        transaction:transaction
+
+
+     })
+   }
+   
+      
+       
+
+
+
+
+
+    
+}
+
+module.exports={createTransactionController}

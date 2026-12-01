@@ -58,9 +58,38 @@ async function sendRegistrationEmail(userEmail,name){
     await sendEmail(userEmail,subject,text,html);
 }
 
+async function sendTransitionEmail(userEmail,name,amount,toAccount){
+  const subject="Transition Successful";
+  const text=`Hello ${name},\n\nYour transition of amount ${amount} to account ${toAccount} has been successfully completed.`;
+  const html=`
+    <h2>Transition Successful</h2>
+    <p>Hello ${name},</p>
+    <p>Your transition of amount ${amount} to account ${toAccount} has been successfully completed.</p>
+    <p>Best Regards,<br>Banking System Team</p>
+  `;
+
+  await sendEmail(userEmail,subject,text,html);
+}
+
+async function sendTransitionFailedEmail(userEmail,name,amount,toAccount){
+  const subject="Transition Failed";
+  const text=`Hello ${name},\n\nWe regret to inform you that your transition of amount ${amount} to account ${toAccount} has failed. Please check your account balance and try again.`;
+  const html=`
+    <h2>Transition Failed</h2>
+    <p>Hello ${name},</p>
+    <p>We regret to inform you that your transition of amount ${amount} to account ${toAccount} has failed.</p>
+    <p>Please check your account balance and try again.</p>
+    <p>Best Regards,<br>Banking System Team</p>
+  `;
+
+  await sendEmail(userEmail,subject,text,html);
+}
+
 
 module.exports={
-    sendRegistrationEmail
+    sendRegistrationEmail,
+    sendTransitionEmail,
+    sendTransitionFailedEmail
 }
 
 
