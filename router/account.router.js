@@ -6,12 +6,16 @@ const accountRouter=express.Router()
 
 const {verifyUser}=require("../src/middleware/account.middleware")
 
-const {creatingAccount}=require("../controller/account.controller")
+const {creatingAccount,getAccountBalance,getUserAccount}=require("../controller/account.controller")
 
 
 
 
 accountRouter.post("/",verifyUser,creatingAccount)
+
+accountRouter.get("/getBalance",verifyUser,getAccountBalance)
+
+accountRouter.get("/getUserAccount",verifyUser,getUserAccount)
 
 
 

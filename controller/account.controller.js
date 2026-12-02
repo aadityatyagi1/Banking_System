@@ -15,4 +15,46 @@ async function creatingAccount(req,res){
 }
 
 
-module.exports={creatingAccount}
+async function getAccountBalance(req,res){
+    const user=req.user
+    console.log(user)
+
+    const account=await accountModel.findOne({
+        user:user._id
+    })
+
+    if(!account){
+        return res.status(404).json({
+            message:"Account with this detail is not found",
+            status:"Failed"
+        })
+    }
+    const balance=await account.getBalance()
+
+    return res.status(200).json({
+        message:`Your current account balance is ${balance}`,
+        status:"Success"
+    })
+}
+
+
+
+
+async function getUserAccount(req,res){
+    const user=req.user
+
+    const allAccount=await accountModel.find({user:user._id})
+
+    if(!allAccount){
+        return res.status(400).json({
+            message:"No account is found for this user please create account first"
+        })
+    }
+
+    return res.status(200).json({
+        allAccount:allAccount
+    })
+}
+
+
+module.exports={creatingAccount,getAccountBalance,getUserAccount}

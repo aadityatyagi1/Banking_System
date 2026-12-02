@@ -184,8 +184,7 @@ async function createTransactionController(req,res ){
 // creating transaction for initial funding of the account
 async function createSystemTransactionInitialFundingController(req,res){
     const {toAccount,amount,idempotencyKey}=req.body;
-    console.log(1)
-    console.log(toAccount,amount,idempotencyKey)
+    
 
     if(!toAccount || !amount || !idempotencyKey){
         return res.status(400).json({
@@ -193,16 +192,18 @@ async function createSystemTransactionInitialFundingController(req,res){
             status:"Failed"
         })
     }
-    console.log(2)
+   
     
 
-    const recivingAccount=await accountModel.findOne({user:toAccount})
+    const recivingAccount=await accountModel.findOne({_id:toAccount})
+     console.log("Reciving account: ",recivingAccount)
 
     if(!recivingAccount){
         return res.status(200).json({
             message:"Reciving account is not valid",
         })
     }
+   
 
     if(!recivingAccount.status=="ACTIVE"){
         return res.status(203).json({
@@ -212,13 +213,13 @@ async function createSystemTransactionInitialFundingController(req,res){
         })
     }
     
-    console.log("request is comming in controller")
+    
 
     const fromAccount=await accountModel.findOne({
         systemAccount:true
        
     })
-    console.log(amount)
+    
 
     if(!fromAccount){
         return res.status(200).json({
