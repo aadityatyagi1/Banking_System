@@ -23,7 +23,7 @@ const transactionRouter=require("../router/transation.router")
 // user router
 app.use("/api/auth",userRouter)
 
-app.use("/api/auth",userRouter)
+
 
 
 // account router

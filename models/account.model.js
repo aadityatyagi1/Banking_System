@@ -22,7 +22,13 @@ const accountSchema=new mongoose.Schema({
         type:String,
         required:[true,"Currency is required for creating an account"],
         default:"INR"
-    }
+    },
+    systemAccount:{
+        type:Boolean,
+        default:false,
+        immutable:true,
+        select:false
+    },
 },{
     timestamps:true
 })

@@ -179,4 +179,102 @@ async function createTransactionController(req,res ){
     
 }
 
-module.exports={createTransactionController}
+
+
+// creating transaction for initial funding of the account
+async function createSystemTransactionInitialFundingController(req,res){
+    const {toAccount,amount,idempotencyKey}=req.body;
+    console.log(1)
+    console.log(toAccount,amount,idempotencyKey)
+
+    if(!toAccount || !amount || !idempotencyKey){
+        return res.status(400).json({
+            message:"toAccount,amount,idempotencyKey is required for creating the transaction",
+            status:"Failed"
+        })
+    }
+    console.log(2)
+    
+
+    const recivingAccount=await accountModel.findOne({user:toAccount})
+
+    if(!recivingAccount){
+        return res.status(200).json({
+            message:"Reciving account is not valid",
+        })
+    }
+
+    if(!recivingAccount.status=="ACTIVE"){
+        return res.status(203).json({
+            
+            message:"Reciving account must be active for creating the transaction",
+            
+        })
+    }
+    
+    console.log("request is comming in controller")
+
+    const fromAccount=await accountModel.findOne({
+        systemAccount:true
+       
+    })
+    console.log(amount)
+
+    if(!fromAccount){
+        return res.status(200).json({
+            message:"System account is not found"
+        })
+    }
+
+ console.log("System Account:", fromAccount._id);
+console.log("Customer Account:", toAccount);
+
+    const session=await mongoose.startSession()
+    try{
+        session.startTransaction()
+        const [systemTransaction]=await transactionModel.create([{
+            fromAccount:fromAccount._id,
+            toAccount,
+           ammount:amount,
+            idempotencyKey,
+            status:"PENDING"
+        }],{session})
+        console.log("System Transaction:", systemTransaction);
+        console.log("Transaction ID:", systemTransaction?._id);
+
+        const debitLadger=await ladgerModel.create([{
+            account:fromAccount,
+            transaction:systemTransaction._id,
+           ammount:amount,
+            type:"DEBIT"
+        }],{session})
+
+        const creditLadger=await ladgerModel.create([{
+            account:toAccount,
+            transaction:systemTransaction._id,
+            ammount:amount,
+            type:"CREDIT"
+
+        }],{session})
+
+        const transactionComplete=await transactionModel.findByIdAndUpdate(systemTransaction._id,{status:"COMPLETE"},{new:true,runValidators:true,session})
+
+        await session.commitTransaction()
+
+        return res.status(200).json({
+            message:"System transaction completed successfully",
+            transaction:transactionComplete
+        })
+    }catch(err){
+        console.log(err)
+        await session.abortTransaction()
+        return res.status(500).json({
+            message:"System transaction failed",
+            error:err.message
+        })
+    }finally{
+        await session.endSession()
+    }
+}
+
+module.exports={createTransactionController,createSystemTransactionInitialFundingController}

@@ -6,7 +6,7 @@ const jwt=require("jsonwebtoken")
 
 
 async function verifyUser(req,res,next){
-    const token=req.cookies?.token|| req.headers.authorization?.split("")[1]
+    const token=req.cookies?.token|| req.headers.authorization?.split(" ")[1]
 
     if(!token){
         return res.status(400).json({
@@ -37,4 +37,42 @@ async function verifyUser(req,res,next){
 }
 
 
-module.exports={verifyUser}
+async function verifySystemAccount(req,res,next){
+    console.log("request is comming in middleware")
+    const token=req.cookies?.token|| req.headers.authorization?.split(" ")[1]
+
+    if(!token){
+        return res.status(400).json({
+            message:"For assesing the account you neeed to login or register",
+            status:"failed"
+        })
+    }
+    try{
+        const systemVerify= jwt.verify(token,process.env.JWT_KEY)
+       
+        const systemAccount=await userModel.findOne({_id:systemVerify.userId})
+        
+        if(!systemAccount){
+            return res.status(400).json({
+                message:"System account not found"
+            })
+        }
+        req.user=systemAccount
+        console.log(req.user)
+       next()
+
+    }catch(err){
+        console.log(err)
+        return res.status(400).json({
+            message:"Invalid token",
+            status:"failed"
+        })
+
+    }
+    
+
+
+}
+
+
+module.exports={verifyUser,verifySystemAccount}
