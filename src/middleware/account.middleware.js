@@ -6,6 +6,7 @@ const jwt=require("jsonwebtoken")
 
 
 async function verifyUser(req,res,next){
+    console.log("request comming to middleware")
     const token=req.cookies?.token|| req.headers.authorization?.split(" ")[1]
 
     if(!token){
@@ -14,11 +15,15 @@ async function verifyUser(req,res,next){
             status:"failed"
         })
     }
+    console.log(token)
     try{
 
         const userVerify= await jwt.verify(token,process.env.JWT_KEY)
+        console.log("userVerify -----",userVerify)
 
-        const user=await userModel.findOne(userVerify._id)
+        const user=await userModel.findById(userVerify.userId)
+        console.log("verify user")
+        console.log(user)
 
         req.user=user
 

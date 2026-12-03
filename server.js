@@ -5,9 +5,15 @@ const app=require("./src/app")
 
 const connectToDB=require("./src/config/db")
 
+// importing system account for initilization
+const initilizingSystemAccount=require("./initilizingSystemUser")
+
 
 
 connectToDB();
+
+
+initilizingSystemAccount()
 
 
 

@@ -24,8 +24,10 @@ const mongoose=require("mongoose")
 
 
 async function createTransactionController(req,res ){
+    console.log("request is comming to transaction")
 
     const {fromAccount,toAccount,amount,idempotencyKey}=req.body;
+    console.log("amount----->",amount)
 
 
 // 1. Validate request
@@ -39,6 +41,10 @@ async function createTransactionController(req,res ){
     const sendingAccount=await accountModel.findOne({_id:fromAccount})
     const recevingAccount=await accountModel.findOne({_id:toAccount})
 
+
+    console.log("sendingAccount----->",sendingAccount)
+    console.log("recevingAccount---->",recevingAccount)
+
     if(!sendingAccount || !recevingAccount){
         return res.status(400).json({
             message:"Sending and receving account is not valid",
@@ -50,28 +56,28 @@ async function createTransactionController(req,res ){
 
     const existingIdempotencyeyTransaction=await transactionModel.findOne({idempotencyKey:idempotencyKey})
 
-    if(existingIdempotencyeyTransaction.status==="COMPLETE"){
+    if(existingIdempotencyeyTransaction && existingIdempotencyeyTransaction.status==="COMPLETE"){
         return res.status(200).json({
             message:"Transtion with this idempotency key is completed",
             status:"Success"
         })
     }
 
-    if(existingIdempotencyeyTransaction.status==="PENDING"){
+    if(existingIdempotencyeyTransaction && existingIdempotencyeyTransaction.status==="PENDING"){
         return res.status(202).json({
             message:"Transaction with thie idempotency key is pendending",
             status:"Pending"
         })
     }
 
-    if(existingIdempotencyeyTransaction.status==="REVERSE"){
+    if(existingIdempotencyeyTransaction && existingIdempotencyeyTransaction.status==="REVERSE"){
         return res.status(200).json({
             message:"Transaction faild and your money is send to your account please try again",
             status:"Failed"
         })
     }
 
-    if(existingIdempotencyeyTransaction.status==="FAILED"){
+    if(existingIdempotencyeyTransaction && existingIdempotencyeyTransaction.status==="FAILED"){
         return res.status(500).json({
             message:"Transaction failed please try again",
             status:"Failed"
@@ -107,36 +113,36 @@ async function createTransactionController(req,res ){
       const session=await mongoose.startSession()
     try{
           session.startTransaction()
-        const transaction=await transactionModel.create({
-            fromAccount:fromAccount,
-            toAccount:toAccount,
-            amount:amount,
+        const [transaction]=await transactionModel.create([{
+            fromAccount:sendingAccount._id,
+            toAccount:recevingAccount._id,
+            ammount:amount,
             idempotencyKey:idempotencyKey,
             status:"PENDING"
 
-        },{session})
+        }],{session})
 
        // 6. Create DEBIT ledger entry
 
-       const debitLedgerEntry=await ladgerModel.create({
-            account:fromAccount,
+       const [debitLedgerEntry]=await ladgerModel.create([{
+            account:sendingAccount._id,
             transaction:transaction._id,
-            amount:amount,
+            ammount:amount,
             type:"DEBIT"
-       },{session})
+       }],{session})
 
        //7. Create CREDIT ledger entry
-       const creditLedgerEntry=await ladgerModel.create({
-        account:toAccount,
+       const [creditLedgerEntry]=await ladgerModel.create([{
+        account:recevingAccount._id,
         transaction:transaction._id,
-        amount:amount,
+        ammount:amount,
         type:"CREDIT"
 
-       },{session})
+       }],{session})
 
        // 8. Mark transaction COMPLETED
        
-       const transactionComplete=await transactionModel.findByIdAndUpdate(transaction._id,{status:"COMPLETE"},{new:true,runValidators:true,session})
+       const transactionComplete=await transactionModel.findByIdAndUpdate(transaction._id,{status:"COMPLETE"},{returnDocument: "after",runValidators:true,session})
 
        await session.commitTransaction()
     }catch(err){

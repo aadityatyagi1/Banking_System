@@ -13,7 +13,7 @@ const {creatingAccount,getAccountBalance,getUserAccount}=require("../controller/
 
 accountRouter.post("/",verifyUser,creatingAccount)
 
-accountRouter.get("/getBalance",verifyUser,getAccountBalance)
+accountRouter.get("/getBalance/:accountId",verifyUser,getAccountBalance)
 
 accountRouter.get("/getUserAccount",verifyUser,getUserAccount)
 

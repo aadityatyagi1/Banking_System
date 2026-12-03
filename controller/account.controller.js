@@ -3,6 +3,7 @@ const accountModel=require("../models/account.model")
 
 async function creatingAccount(req,res){
     const user=req.user
+    console.log(user)
 
     const account=await accountModel.create({
         user:user._id
@@ -16,12 +17,15 @@ async function creatingAccount(req,res){
 
 
 async function getAccountBalance(req,res){
+    const {accountId}=req.params
     const user=req.user
-    console.log(user)
+    
 
     const account=await accountModel.findOne({
+        _id:accountId,
         user:user._id
     })
+   
 
     if(!account){
         return res.status(404).json({
@@ -30,6 +34,7 @@ async function getAccountBalance(req,res){
         })
     }
     const balance=await account.getBalance()
+    
 
     return res.status(200).json({
         message:`Your current account balance is ${balance}`,
