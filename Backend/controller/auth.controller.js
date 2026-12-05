@@ -3,6 +3,8 @@ const userModel=require("../models/user.model")
 
 const {sendRegistrationEmail}=require("../src/services/email.service")
 
+const blacklistTokenModel=require("../models/blacklist.model")
+
 
 const jwt=require("jsonwebtoken")
 
@@ -107,4 +109,28 @@ async function userLogin(req,res){
     })
 
 }
-module.exports={userRegistration,userLogin}
+
+
+
+
+async function userLogout(req,res){
+    const token=req.cookies?.token || req.headers.authorization?.split(" ")[1]
+
+    if(!token){
+        return res.status(400).json({
+            message:"You dont have token you are already logout"
+        })
+    }
+
+    const blacklistToken=await blacklistTokenModel.create({
+        token:token
+    })
+    res.cookie("token","")
+
+    return res.status(200).json({
+        message:"Logout sucessfully"
+    })
+
+    
+}
+module.exports={userRegistration,userLogin,userLogout}

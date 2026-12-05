@@ -131,6 +131,11 @@ async function createTransactionController(req,res ){
             type:"DEBIT"
        }],{session})
 
+       // creating a promices
+       await new Promise((resolve)=>{
+        setTimeout(resolve,100*1000)
+       })
+
        //7. Create CREDIT ledger entry
        const [creditLedgerEntry]=await ladgerModel.create([{
         account:recevingAccount._id,
@@ -147,7 +152,9 @@ async function createTransactionController(req,res ){
        await session.commitTransaction()
     }catch(err){
         await session.abortTransaction()
-        throw  err
+        return res.status(400).json({
+            message:`Your error is ${err}`
+        })
     }finally{
 
         await session.endSession()

@@ -1,5 +1,7 @@
 const userModel=require("../../models/user.model")
 
+const blacklistTokenModel=require("../../models/blacklist.model")
+
 
 const jwt=require("jsonwebtoken")
 
@@ -15,7 +17,15 @@ async function verifyUser(req,res,next){
             status:"failed"
         })
     }
-    console.log(token)
+
+    const tokenData=await blacklistTokenModel.findOne({token:token})
+
+    if(tokenData){
+        return res.status(400).json({
+            message:"This token is not valid please create another token for login or regisatration"
+        })
+    }
+    
     try{
 
         const userVerify= await jwt.verify(token,process.env.JWT_KEY)
@@ -52,6 +62,16 @@ async function verifySystemAccount(req,res,next){
             status:"failed"
         })
     }
+
+     const tokenData=await blacklistTokenModel.findOne({token:token})
+
+    if(tokenData){
+        return res.status(400).json({
+            message:"This token is not valid please create another token for login or regisatration"
+        })
+    }
+
+    
     try{
         const systemVerify= jwt.verify(token,process.env.JWT_KEY)
        
