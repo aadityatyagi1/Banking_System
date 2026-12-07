@@ -53,7 +53,7 @@ async function verifyUser(req,res,next){
 
 
 async function verifySystemAccount(req,res,next){
-    console.log("request is comming in middleware")
+    console.log("request is comming in middleware verify system account")
     const token=req.cookies?.token|| req.headers.authorization?.split(" ")[1]
 
     if(!token){
@@ -80,6 +80,11 @@ async function verifySystemAccount(req,res,next){
         if(!systemAccount){
             return res.status(400).json({
                 message:"System account not found"
+            })
+        }
+        if(!systemAccount.systemAccount){
+            return res.status(403).json({
+                message:"You are a normal user not a syatem user!"
             })
         }
         req.user=systemAccount

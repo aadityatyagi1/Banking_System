@@ -11,6 +11,9 @@ app.use(express.json())
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieparser())
 
+const cors = require("cors");
+app.use(cors({ origin: "http://localhost:5173", credentials: true }))
+
 // Importing Routers
 const userRouter=require("../router/auth.router")
 

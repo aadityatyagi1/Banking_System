@@ -42,8 +42,8 @@ async function createTransactionController(req,res ){
     const recevingAccount=await accountModel.findOne({_id:toAccount})
 
 
-    console.log("sendingAccount----->",sendingAccount)
-    console.log("recevingAccount---->",recevingAccount)
+    // console.log("sendingAccount----->",sendingAccount)
+    // console.log("recevingAccount---->",recevingAccount)
 
     if(!sendingAccount || !recevingAccount){
         return res.status(400).json({
@@ -225,6 +225,7 @@ async function createSystemTransactionInitialFundingController(req,res){
             
         })
     }
+    
     
     
 

@@ -62,12 +62,14 @@ async function userRegistration(req,res){
  */
 
 async function userLogin(req,res){
-    console.log("request comming")
+    console.log("request comming to login")
     const {password,email}=req.body
     
 
 
     const user=await userModel.findOne({email:email}).select("+password")
+
+    
 
     
 
@@ -82,12 +84,14 @@ async function userLogin(req,res){
     const valid=await user.comparePassword(password)
 
     if(!valid){
+        
         return res.status(404).json({
             message:"Password is wrong",
             status:"failed"
         })
     }
-    console.log("request comming")
+    console.log(user.password)
+
   
 
 
@@ -102,10 +106,13 @@ async function userLogin(req,res){
     res.cookie("token",token);
 
 
-    return res.status(200).json({
-        message:"Login successfully",
-        status:"success",
-        token:token
+     res.status(201).json({
+        user:{
+            _id:user._id,
+            name:user.name,
+            email:user.email
+        },
+        token
     })
 
 }
@@ -133,4 +140,24 @@ async function userLogout(req,res){
 
     
 }
-module.exports={userRegistration,userLogin,userLogout}
+
+
+async function getUser(req,res){
+    const user=req.user
+    
+
+    const userDetail=await userModel.findOne({_id:user._id})
+
+    // console.log("userDetail-------->",userDetail)
+
+    if(!userDetail){
+        return res.status(400).json({
+            message:"User with this information not found"
+        })
+    }
+
+    return res.status(200).json({
+        message:userDetail
+    })
+}
+module.exports={userRegistration,userLogin,userLogout,getUser}
