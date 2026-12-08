@@ -46,7 +46,7 @@ export default function Transfer() {
       const res = await createTransfer({
         fromAccount: form.fromAccount,
         toAccount: form.toAccount.trim(),
-        amount: Number(form.amount),
+        ammount: Number(form.amount),
         idempotencyKey: keyRef.current,
       });
       setSuccess(res.data.message || "Transfer completed.");

@@ -25,9 +25,13 @@ const mongoose=require("mongoose")
 
 async function createTransactionController(req,res ){
     console.log("request is comming to transaction")
+    let completed=false
 
     const {fromAccount,toAccount,ammount,idempotencyKey}=req.body;
     console.log("amount----->",ammount)
+    console.log("fromAccount------>",fromAccount)
+    console.log("toAccount------->",toAccount)
+    console.log("key------->",idempotencyKey)
 
 
 // 1. Validate request
@@ -130,10 +134,11 @@ async function createTransactionController(req,res ){
             ammount:ammount,
             type:"DEBIT"
        }],{session})
+       console.log("ladger---------->",debitLedgerEntry)
 
        // creating a promices
        await new Promise((resolve)=>{
-        setTimeout(resolve,100*1000)
+        setTimeout(resolve,5*1000)
        })
 
        //7. Create CREDIT ledger entry
@@ -142,12 +147,15 @@ async function createTransactionController(req,res ){
         transaction:transaction._id,
         ammount:ammount,
         type:"CREDIT"
-
-       }],{session})
+        }],{session})
+       console.log("ladger---------------->",creditLedgerEntry)
 
        // 8. Mark transaction COMPLETED
        
        const transactionComplete=await transactionModel.findByIdAndUpdate(transaction._id,{status:"COMPLETE"},{returnDocument: "after",runValidators:true,session})
+       if(transactionComplete.status=="COMPLETE"){
+        completed=true
+       }
 
        await session.commitTransaction()
     }catch(err){
@@ -165,18 +173,20 @@ async function createTransactionController(req,res ){
 
 
    // 10. Send email notification
-   if(transaction.status==="COMPLETE"){
+   
+  
+   if(completed){
     await sendTransitionEmail(req.user.email,req.user.name,ammount,toAccount)
 
     return res.status(200).json({
-        message:"Transaction completed successfully",
-        transaction:transaction
+        message:`Transaction completed of ammount:${ammount}`
+        
     })
    }else{
      await sendTransitionFailedEmail(req.user.email,req.user.name,ammount,toAccount)
      return res.status(500).json({
-        message:"transaction failed",
-        transaction:transaction
+        message:`transaction failed ammount:${ammount}`
+        
 
 
      })
