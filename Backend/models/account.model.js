@@ -47,7 +47,7 @@ accountSchema.methods.getBalance=async function(){
                 totalDebit:{
                     $sum:{
                         $cond:[{$eq:["$type","DEBIT"]},
-                            "$amount",
+                            "$ammount",
                             0
                         ]
                     }

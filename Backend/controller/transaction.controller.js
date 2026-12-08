@@ -26,12 +26,12 @@ const mongoose=require("mongoose")
 async function createTransactionController(req,res ){
     console.log("request is comming to transaction")
 
-    const {fromAccount,toAccount,amount,idempotencyKey}=req.body;
-    console.log("amount----->",amount)
+    const {fromAccount,toAccount,ammount,idempotencyKey}=req.body;
+    console.log("amount----->",ammount)
 
 
 // 1. Validate request
-    if(!fromAccount || !toAccount || !amount || !idempotencyKey){
+    if(!fromAccount || !toAccount || !ammount || !idempotencyKey){
         return res.status(400).json({
             message:"The the data fromAccount,toAccount,amount,idempotencyKey is required",
             status:"Failed"
@@ -97,7 +97,7 @@ async function createTransactionController(req,res ){
     // 4.Derive sender balance from ledger
     const balance=await sendingAccount.getBalance()
 
-    if(balance<amount){
+    if(balance<ammount){
         return res.status(400).json({
             message:`Your account is not having sufficient balance, you have${balance} and you are trying to send ${amount} which is not possible`,
             status:"Failed"
@@ -116,7 +116,7 @@ async function createTransactionController(req,res ){
         const [transaction]=await transactionModel.create([{
             fromAccount:sendingAccount._id,
             toAccount:recevingAccount._id,
-            ammount:amount,
+            ammount:ammount,
             idempotencyKey:idempotencyKey,
             status:"PENDING"
 
@@ -127,7 +127,7 @@ async function createTransactionController(req,res ){
        const [debitLedgerEntry]=await ladgerModel.create([{
             account:sendingAccount._id,
             transaction:transaction._id,
-            ammount:amount,
+            ammount:ammount,
             type:"DEBIT"
        }],{session})
 
@@ -140,7 +140,7 @@ async function createTransactionController(req,res ){
        const [creditLedgerEntry]=await ladgerModel.create([{
         account:recevingAccount._id,
         transaction:transaction._id,
-        ammount:amount,
+        ammount:ammount,
         type:"CREDIT"
 
        }],{session})
@@ -166,14 +166,14 @@ async function createTransactionController(req,res ){
 
    // 10. Send email notification
    if(transaction.status==="COMPLETE"){
-    await sendTransitionEmail(req.user.email,req.user.name,amount,toAccount)
+    await sendTransitionEmail(req.user.email,req.user.name,ammount,toAccount)
 
     return res.status(200).json({
         message:"Transaction completed successfully",
         transaction:transaction
     })
    }else{
-     await sendTransitionFailedEmail(req.user.email,req.user.name,amount,toAccount)
+     await sendTransitionFailedEmail(req.user.email,req.user.name,ammount,toAccount)
      return res.status(500).json({
         message:"transaction failed",
         transaction:transaction
@@ -196,10 +196,10 @@ async function createTransactionController(req,res ){
 
 // creating transaction for initial funding of the account
 async function createSystemTransactionInitialFundingController(req,res){
-    const {toAccount,amount,idempotencyKey}=req.body;
+    const {toAccount,ammount,idempotencyKey}=req.body;
     
 
-    if(!toAccount || !amount || !idempotencyKey){
+    if(!toAccount || !ammount || !idempotencyKey){
         return res.status(400).json({
             message:"toAccount,amount,idempotencyKey is required for creating the transaction",
             status:"Failed"
@@ -250,7 +250,7 @@ console.log("Customer Account:", toAccount);
         const [systemTransaction]=await transactionModel.create([{
             fromAccount:fromAccount._id,
             toAccount,
-           ammount:amount,
+           ammount:ammount,
             idempotencyKey,
             status:"PENDING"
         }],{session})
@@ -260,14 +260,14 @@ console.log("Customer Account:", toAccount);
         const debitLadger=await ladgerModel.create([{
             account:fromAccount,
             transaction:systemTransaction._id,
-           ammount:amount,
+           ammount:ammount,
             type:"DEBIT"
         }],{session})
 
         const creditLadger=await ladgerModel.create([{
             account:toAccount,
             transaction:systemTransaction._id,
-            ammount:amount,
+            ammount:ammount,
             type:"CREDIT"
 
         }],{session})

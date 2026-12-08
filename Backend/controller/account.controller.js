@@ -34,11 +34,13 @@ async function getAccountBalance(req,res){
         })
     }
     const balance=await account.getBalance()
+    console.log(balance)
     
 
     return res.status(200).json({
-        message:`Your current account balance is ${balance}`,
-        status:"Success"
+        message:"Your currenct balance",
+        balance:balance
+        
     })
 }
 

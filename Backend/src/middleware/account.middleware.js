@@ -1,4 +1,5 @@
 const userModel=require("../../models/user.model")
+const accountModel=require("../../models/account.model")
 
 const blacklistTokenModel=require("../../models/blacklist.model")
 
@@ -74,14 +75,18 @@ async function verifySystemAccount(req,res,next){
     
     try{
         const systemVerify= jwt.verify(token,process.env.JWT_KEY)
+        
+        
        
-        const systemAccount=await userModel.findOne({_id:systemVerify.userId})
+        const systemAccount=await accountModel.findOne({user:systemVerify.userId}).select('+systemAccount')
+       
         
         if(!systemAccount){
             return res.status(400).json({
                 message:"System account not found"
             })
         }
+       
         if(!systemAccount.systemAccount){
             return res.status(403).json({
                 message:"You are a normal user not a syatem user!"
