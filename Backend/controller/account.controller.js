@@ -1,4 +1,5 @@
 const accountModel=require("../models/account.model")
+const ladgerModel = require("../models/ladger.model")
 
 
 async function creatingAccount(req,res){
@@ -63,5 +64,56 @@ async function getUserAccount(req,res){
     })
 }
 
+async function getCompleteTransactionHistory(req,res){
+    const {accountId}=req.params
 
-module.exports={creatingAccount,getAccountBalance,getUserAccount}
+    const ladgerEntry=await ladgerModel.findMany({account:accountId})
+
+}
+
+
+// getting all ladger transaction for user
+
+async function getAccountHistory(req,res){
+    console.log("request comming to getaccountHistory----------------->")
+    const {accountId}=req.params
+    const user=req.user;
+    
+
+    if(!accountId || !user){
+        return res.status(400).json({
+            message:"AccountId And user details are required"
+        })
+    }
+
+    try{
+        const account=await accountModel.findOne({
+            _id:accountId,
+            user:user._id
+        })
+
+        if(!account){
+            return res.status(401).json({
+                message:"Account not find with this account id and user detail"
+            })
+        }
+
+        const ladgerEntries=await ladgerModel.find({
+            account:account._id,
+
+        })
+        .sort({createdAt:-1})
+        .limit(60);
+
+        return res.status(200).json({
+            ladgerEntries
+        });
+
+    }catch(err){
+        res.status(500).json({message:err.message})
+
+    }
+}
+
+
+module.exports={creatingAccount,getAccountBalance,getUserAccount,getAccountHistory}
