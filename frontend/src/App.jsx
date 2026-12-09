@@ -7,6 +7,8 @@ import Dashboard from "./pages/Dashboard";
 import Transfer from "./pages/Transfer";
 import Funding from "./pages/Funding";
 
+import History from "./pages/History";
+
 export default function App() {
   return (
     <>
@@ -18,6 +20,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/transfer" element={<Transfer />} />
+            <Route path="/history" element={<History />} />
             <Route path="/funding" element={<Funding />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

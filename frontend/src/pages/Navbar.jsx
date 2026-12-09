@@ -18,6 +18,7 @@ export default function Navbar() {
           <>
             <NavLink to="/" end>Accounts</NavLink>
             <NavLink to="/transfer">Send money</NavLink>
+            <NavLink to="/history">History</NavLink>
             <NavLink to="/funding">Funding</NavLink>
             <span className="muted who">{user.name}</span>
             <button className="btn ghost" onClick={handleLogout}>Log out</button>

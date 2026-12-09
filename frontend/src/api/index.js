@@ -17,3 +17,9 @@ export const getBalance = (accountId) => api.get(`/account/getBalance/${accountI
 export const createTransfer = (payload) => api.post("/transaction/", payload);
 export const systemFunding = (payload) =>
   api.post("/transaction/system/initialfunding", payload);
+
+
+
+
+// transaction history
+export const getHistory = (accountId) => api.get(`/account/history/${accountId}`);

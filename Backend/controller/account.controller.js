@@ -104,6 +104,7 @@ async function getAccountHistory(req,res){
         })
         .sort({createdAt:-1})
         .limit(60);
+        console.log(ladgerEntries)
 
         return res.status(200).json({
             ladgerEntries
