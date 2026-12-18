@@ -28,10 +28,8 @@ async function createTransactionController(req,res ){
     let completed=false
 
     const {fromAccount,toAccount,ammount,idempotencyKey}=req.body;
-    console.log("amount----->",ammount)
-    console.log("fromAccount------>",fromAccount)
-    console.log("toAccount------->",toAccount)
-    console.log("key------->",idempotencyKey)
+    console.log(ammount)
+    
 
 
 // 1. Validate request
@@ -148,7 +146,7 @@ async function createTransactionController(req,res ){
         ammount:ammount,
         type:"CREDIT"
         }],{session})
-       console.log("ladger---------------->",creditLedgerEntry)
+       
 
        // 8. Mark transaction COMPLETED
        
