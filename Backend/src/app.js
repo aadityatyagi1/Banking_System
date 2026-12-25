@@ -12,7 +12,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieparser())
 
 const cors = require("cors");
-app.use(cors({ origin: "http://localhost:5173", credentials: true }))
+app.use(cors({ origin: "https://banking-system-nine-rosy.vercel.app", credentials: true }))
 
 // Importing Routers
 const userRouter=require("../router/auth.router")
