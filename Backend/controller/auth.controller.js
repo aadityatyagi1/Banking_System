@@ -39,7 +39,12 @@ async function userRegistration(req,res){
         {expiresIn:"5d"}
     )
 
-    res.cookie("token",token)
+   res.cookie("token", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 5 * 24 * 60 * 60 * 1000
+});
 
     res.status(201).json({
         user:{
@@ -103,7 +108,12 @@ async function userLogin(req,res){
     )
 
 
-    res.cookie("token",token);
+   res.cookie("token", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 5 * 24 * 60 * 60 * 1000
+});
 
 
      res.status(201).json({
@@ -132,7 +142,11 @@ async function userLogout(req,res){
     const blacklistToken=await blacklistTokenModel.create({
         token:token
     })
-    res.cookie("token","")
+    res.clearCookie("token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none"
+});
 
     return res.status(200).json({
         message:"Logout sucessfully"
